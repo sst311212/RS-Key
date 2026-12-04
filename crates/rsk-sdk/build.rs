@@ -6,6 +6,19 @@
 //! 5.8.0; emitted as `PK_FW_VERSION_{MAJOR,MINOR,PATCH}` for `env!`.
 use std::env;
 
+fn resolve_form_factor() -> u8 {
+    let raw = env::var("FORM_FACTOR").unwrap_or_else(|_| "1".into());
+    let v = raw
+        .trim()
+        .parse::<u8>()
+        .unwrap_or_else(|_| panic!("FORM_FACTOR={raw:?} is not a positive integer"));
+    assert!(
+        (1..=255).contains(&v),
+        "FORM_FACTOR={v} out of range 1..=255"
+    );
+    v
+}
+
 fn main() {
     println!("cargo:rerun-if-env-changed=FW_VERSION");
     println!("cargo:rerun-if-changed=build.rs");
@@ -29,4 +42,10 @@ fn main() {
     println!("cargo:rustc-env=PK_FW_VERSION_MAJOR={major}");
     println!("cargo:rustc-env=PK_FW_VERSION_MINOR={minor}");
     println!("cargo:rustc-env=PK_FW_VERSION_PATCH={patch}");
+
+    println!(
+        "cargo:rustc-env=PK_FORM_FACTOR={}",
+        resolve_form_factor()
+    );
+    println!("cargo:rerun-if-env-changed=FORM_FACTOR");
 }
