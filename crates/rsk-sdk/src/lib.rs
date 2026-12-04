@@ -62,7 +62,7 @@ pub const FIRMWARE_VERSION_U32: u32 = ((FIRMWARE_VERSION.0 as u32) << 16)
 
 /// The form factor the device reports: a USB-A keychain. The management DeviceInfo
 /// `FORM_FACTOR` byte and the PIV and OpenPGP attestation statements all carry it.
-pub const FORM_FACTOR: u8 = 0x01;
+pub const FORM_FACTOR: u8 = env_u8(env!("PK_FORM_FACTOR"));
 
 /// First 4 bytes of the chip id with the top 6 bits cleared (`&= ~0xFC`) — the
 /// 8-digit Yubico serial. The same device identity four applets report for four
