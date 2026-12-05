@@ -22,6 +22,10 @@ use embassy_time::{Duration, Instant, Timer};
 #[cfg(not(led_kind = "none"))]
 use smart_leds::RGB8;
 
+#[cfg(not(led_kind = "none"))]
+#[path = "led_rainbow.rs"]
+mod led_rainbow;
+
 // The generic backends are selected from the phy record in `main`; Romu fixes
 // its discrete RGB backend at build time. The embassy color
 // order is fixed at `Rgb` (raw passthrough); the WS2812 wire byte order is instead
@@ -437,6 +441,15 @@ fn effect_vapor(status: usize, tick: u32) -> [RGB8; MAX_LEDS] {
     let peak = STATUS_BRIGHTNESS[status].load(Ordering::Relaxed);
     if peak == 0 {
         return [RGB8::default(); MAX_LEDS];
+    }
+
+    if let Some(c) = led_rainbow::vapor_color(
+        status,
+        tick,
+        peak,
+        speed_for(status, 600)
+    ) {
+        return broadcast_frame(c);
     }
 
     // Speed = period in ticks (0 = default ~2 s = 400 ticks).
