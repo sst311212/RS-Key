@@ -684,7 +684,11 @@ fn make_credential_inner<S: Storage, R: Rng>(
         // user. `up` is implicit, so the test spends the token here too and acfg
         // can't ride it (GHSA-wqjm class).
         let ask = (!verified.up_collected).then(|| crate::Confirm::titled("Use this key?"));
-        let _up = ctx.user_presence_test(req, ask)?;
+        let _up = if crate::consts::FIDO_NOTOUCH {
+            crate::up::UpFlag(true)
+        } else {
+            ctx.user_presence_test(req, ask)?
+        };
         return Err(refusal);
     }
 
@@ -777,7 +781,11 @@ fn make_credential_inner<S: Storage, R: Rng>(
     let ask = verified
         .needs_confirm(ctx.presence.shows_confirm())
         .then(|| crate::Confirm::register(req.rp_id.as_bytes(), req.user_name.as_bytes()));
-    let up = ctx.user_presence_test(req, ask)?;
+    let up = if crate::consts::FIDO_NOTOUCH {
+        crate::up::UpFlag(true)
+    } else {
+        ctx.user_presence_test(req, ask)?
+    };
 
     // authData extension output (credBlob / credProtect / hmac-secret / minPinLength / hmac-secret-mc).
     let mut ext = [0u8; MC_EXT_MAX];

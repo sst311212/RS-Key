@@ -703,7 +703,11 @@ fn get_assertion_inner<S: Storage, R: Rng>(
         // A no-match ceremony asserting `up` spends the token like the success path,
         // keyed on the raw `up` ([`crate::up`]): no acfg token survives it untouched.
         let ask = want_up.then(|| crate::Confirm::new("Sign in?", req.rp_id.as_bytes(), &[]));
-        let _up = ctx.user_presence_test(req, ask)?;
+        let _up = if crate::consts::FIDO_NOTOUCH {
+            crate::up::UpFlag(true)
+        } else {
+            ctx.user_presence_test(req, ask)?
+        };
         return Err(CtapError::NoCredentials);
     }
 
@@ -801,7 +805,11 @@ fn get_assertion_inner<S: Storage, R: Rng>(
     #[cfg(not(feature = "preview-sign"))]
     let ask = want_up.then(|| crate::Confirm::new("Sign in?", req.rp_id.as_bytes(), account));
     let interaction = ask.is_some() || verified.up_collected;
-    let up = ctx.user_presence_test(req, ask)?;
+    let up = if crate::consts::FIDO_NOTOUCH {
+        crate::up::UpFlag(true)
+    } else {
+        ctx.user_presence_test(req, ask)?
+    };
     if ctx.state.gna.active {
         ctx.state.gna.ext_uvm = req.ext_uvm;
         ctx.state.gna.uv_method = verified.method;

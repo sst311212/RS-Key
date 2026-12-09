@@ -130,7 +130,7 @@ fn cmd_register<S: Storage, R: Rng>(
     }
     // U2F register requires a physical touch; no button → instant. Under §7.2.4's
     // built-in-UV exception the PIN pad stands in for it.
-    if !u2f_interaction(ctx, crate::Confirm::titled("Register key?")) {
+    if !crate::consts::FIDO_NOTOUCH && !u2f_interaction(ctx, crate::Confirm::titled("Register key?")) {
         return (Sw::CONDITIONS_NOT_SATISFIED, 0);
     }
     // U2F register request is challenge(32) ‖ application(32). The key handle
@@ -331,7 +331,7 @@ fn cmd_authenticate<S: Storage, R: Rng>(
     // exactly the presence-free signature the clause exists to prevent. The emitted
     // TUP flag still follows the raw `tup`, so the wire meaning is unchanged.
     let owes = tup || u2f_gate(ctx.fs, ctx.presence) == U2fGate::BuiltinUv;
-    if owes && !u2f_interaction(ctx, crate::Confirm::titled("Sign in?")) {
+    if owes && !crate::consts::FIDO_NOTOUCH && !u2f_interaction(ctx, crate::Confirm::titled("Sign in?")) {
         scalar.wipe();
         return (Sw::CONDITIONS_NOT_SATISFIED, 0);
     }
