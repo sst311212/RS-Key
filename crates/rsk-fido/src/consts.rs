@@ -186,6 +186,17 @@ const fn hex_nibble(c: u8) -> u8 {
     }
 }
 
+pub const FIDO_NOTOUCH: bool = parse_bool(env!("PK_FIDO_NOTOUCH"));
+
+const fn parse_bool(s: &str) -> bool {
+    let b = s.as_bytes();
+    match b {
+        b"true" => true,
+        b"false" => false,
+        _ => panic!("PK_FIDO_NOTOUCH invalid")
+    }
+}
+
 /// firmwareVersion reported by getInfo (CTAP `0x0E`): the shared
 /// [`rsk_sdk::FIRMWARE_VERSION`] (default 5.8.0, `FW_VERSION`-overridable) in
 /// Yubico's `(major << 16) | (minor << 8) | patch` form, so FIDO tooling
