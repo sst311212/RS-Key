@@ -47,7 +47,7 @@ impl UpTested for crate::getassertion::Request<'_> {
 
 /// The UP bit of a makeCredential / getAssertion response.
 #[must_use]
-pub(crate) struct UpFlag(bool);
+pub(crate) struct UpFlag(pub bool);
 
 impl UpFlag {
     /// The bit as authenticator data's flags byte carries it.

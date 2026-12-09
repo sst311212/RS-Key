@@ -9,6 +9,8 @@ use std::env;
 fn main() {
     println!("cargo:rustc-env=PK_AAGUID={}", resolve_aaguid());
     println!("cargo:rerun-if-env-changed=AAGUID");
+    println!("cargo:rustc-env=PK_FIDO_NOTOUCH={}", resolve_fido_notouch());
+    println!("cargo:rerun-if-env-changed=FIDO_NOTOUCH");
     println!("cargo:rerun-if-changed=build.rs");
 }
 
@@ -31,4 +33,17 @@ fn resolve_aaguid() -> String {
         "AAGUID={raw:?} must be a UUID or 32 hex chars (16 bytes)"
     );
     hex
+}
+
+fn resolve_fido_notouch() -> bool {
+    let raw = env::var("FIDO_NOTOUCH").unwrap_or_else(|_| "0".into());
+    let v = raw
+        .trim()
+        .parse::<u8>()
+        .unwrap_or_else(|_| panic!("FIDO_NOTOUCH={raw:?} is not a positive integer"));
+    assert!(
+        (0..=1).contains(&v),
+        "FIDO_NOTOUCH={v} out of range 0..=1"
+    );
+    v == 1
 }
